@@ -1,17 +1,19 @@
 import { useNavigate } from "react-router-dom";
 
+const API_URL = "https://securemyticket-backend.onrender.com";
+
 function MovieCard({ movie }) {
     const navigate = useNavigate();
+
+    const posterUrl = movie.poster
+        ? `${API_URL}${movie.poster}`
+        : "https://placehold.co/400x600/1f2937/ffffff?text=No+Poster";
 
     return (
         <div className="bg-gray-950 rounded-xl overflow-hidden border border-gray-800 hover:border-red-500 transition duration-300">
 
             <img
-                src={
-                    movie.poster
-                        ? `http://localhost:3000${movie.poster}`
-                        : "https://placehold.co/400x600/1f2937/ffffff?text=No+Poster"
-                }
+                src={posterUrl}
                 alt={movie.title}
                 onError={(e) => {
                     e.target.src = "https://placehold.co/400x600/1f2937/ffffff?text=No+Poster";
