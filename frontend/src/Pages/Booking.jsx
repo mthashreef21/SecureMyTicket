@@ -261,7 +261,7 @@ function Booking() {
                 <div className="flex flex-col md:flex-row gap-8">
 
                     <img
-                        src={`http://localhost:3000${selectedMovie.poster}`}
+                        src={`https://securemyticket-backend.onrender.com${movie.poster}`}
                         alt={selectedMovie.title}
                         className="w-64 rounded-xl object-cover"
                     />
