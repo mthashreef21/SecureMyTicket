@@ -15,6 +15,7 @@ function Login() {
 
     const dispatch = useDispatch();
     const navigate = useNavigate();
+    const BACKEND_URL = API.defaults.baseURL.replace(/\/api\/?$/, "");
 
     useEffect(() => {
         const fetchMovies = async () => {
@@ -69,11 +70,7 @@ function Login() {
                     {movies.slice(0, 15).map((movie) => (
                         <div key={movie._id} className="overflow-hidden rounded-xl">
                             <img
-                                src={
-                                    movie.poster
-                                        ? `http://localhost:3000${movie.poster}`
-                                        : "https://placehold.co/400x600"
-                                }
+                                src={`${BACKEND_URL}${movie.poster}`}
                                 alt={movie.title}
                                 className="w-full h-full min-h-48 object-cover"
                             />
