@@ -21,6 +21,7 @@ function Booking() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  // Redux - Booking state
   const {
     selectedMovie,
     selectedShow,
@@ -30,14 +31,17 @@ function Booking() {
     error: bookingError,
   } = useSelector((state) => state.booking);
 
+  // Backend URL
   const BACKEND_URL = API.defaults.baseURL.replace(/\/api\/?$/, "");
 
+  // Redux - Authentication state
   const { user, token } = useSelector((state) => state.auth);
 
+  // Local states
   const [shows, setShows] = useState([]);
   const [seats, setSeats] = useState([]);
 
-  // Seat prices based on rows
+  // Seat prices
   const seatPrices = {
     A: 120,
     B: 120,
@@ -51,7 +55,9 @@ function Booking() {
   const posterUrl = selectedMovie?.poster
     ? selectedMovie.poster.startsWith("http")
       ? selectedMovie.poster
-      : `${BACKEND_URL}${selectedMovie.poster.startsWith("/") ? "" : "/"}${selectedMovie.poster}`
+      : `${BACKEND_URL}${
+          selectedMovie.poster.startsWith("/") ? "" : "/"
+        }${selectedMovie.poster}`
     : "https://placehold.co/400x600/1f2937/ffffff?text=No+Poster";
 
   // Calculate total amount
@@ -181,37 +187,28 @@ function Booking() {
     if (seat.status === "booked") return;
 
     const updatedSeats = selectedSeats.includes(seat.seatNumber)
-      ? selectedSeats.filter((number) => number !== seat.seatNumber)
+      ? selectedSeats.filter(
+          (number) => number !== seat.seatNumber
+        )
       : [...selectedSeats, seat.seatNumber];
 
     dispatch(setSelectedSeats(updatedSeats));
   };
 
-  // Get seat colour
+  // Seat styling
   const getSeatColor = (seat) => {
+    // Booked seats
     if (seat.status === "booked") {
-      return "bg-red-600 text-white border border-red-600 cursor-not-allowed opacity-80";
+      return "bg-red-600 text-white border border-red-600 cursor-not-allowed";
     }
 
+    // Selected seats
     if (selectedSeats.includes(seat.seatNumber)) {
-      return "bg-purple-600 text-white border-2 border-purple-400 ring-2 ring-purple-400";
+      return "bg-white text-gray-900 border-2 border-red-500 ring-2 ring-red-500";
     }
 
-    const row = seat.seatNumber.charAt(0);
-
-    if (["A", "B"].includes(row)) {
-      return "bg-gray-400 text-gray-900 border border-gray-400 hover:bg-gray-300";
-    }
-
-    if (["C", "D"].includes(row)) {
-      return "bg-yellow-600 text-white border border-yellow-600 hover:bg-yellow-500";
-    }
-
-    if (["E", "F"].includes(row)) {
-      return "bg-blue-600 text-white border border-blue-600 hover:bg-blue-500";
-    }
-
-    return "bg-white text-gray-900 border border-gray-300 hover:bg-gray-100 transition";
+    // Available seats
+    return "bg-white text-gray-900 border border-gray-300 hover:bg-gray-200 hover:scale-105 transition-all duration-200";
   };
 
   // Loading condition
@@ -224,17 +221,20 @@ function Booking() {
     );
   }
 
+  // Booking page UI
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-6 py-10">
+
         <h1 className="text-3xl font-bold mb-8">
           Book Your Tickets
         </h1>
 
         {/* Movie Details */}
         <div className="flex flex-col md:flex-row gap-8">
+
           <img
             src={posterUrl}
             alt={selectedMovie.title}
@@ -266,15 +266,18 @@ function Booking() {
               {selectedMovie.duration} minutes
             </p>
           </div>
+
         </div>
 
         {/* Date Selection */}
         <section className="mt-12">
+
           <h2 className="text-2xl font-bold mb-5">
             Select Date
           </h2>
 
           <div className="flex flex-wrap gap-4">
+
             {shows.map((show) => (
               <button
                 key={show._id}
@@ -290,23 +293,29 @@ function Booking() {
                     : "bg-gray-900 border-gray-700 hover:border-red-500"
                 }`}
               >
-                {new Date(show.showDate).toLocaleDateString("en-IN", {
-                  day: "numeric",
-                  month: "short",
-                })}
+                {new Date(show.showDate).toLocaleDateString(
+                  "en-IN",
+                  {
+                    day: "numeric",
+                    month: "short",
+                  }
+                )}
               </button>
             ))}
+
           </div>
         </section>
 
         {/* Showtime Selection */}
         {selectedShow && (
           <section className="mt-10">
+
             <h2 className="text-2xl font-bold mb-5">
               Select Showtime
             </h2>
 
             <div className="flex flex-wrap gap-4">
+
               {selectedShow.showTimes.map((showTime, index) => (
                 <button
                   key={index}
@@ -323,12 +332,14 @@ function Booking() {
                   {showTime.time}
                 </button>
               ))}
+
             </div>
           </section>
         )}
 
         {/* Seat Selection */}
         {selectedShow && selectedTime && (
+
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_380px] gap-6 mt-12">
 
             {/* LEFT SIDE - SEAT SELECTION */}
@@ -338,34 +349,33 @@ function Booking() {
                 Select Your Seats
               </h2>
 
-              {/* Curved Centered Screen */}
-              <div className="w-full max-w-xl mx-auto mb-12 text-center">
+              {/* Curved Cinema Screen */}
+              <div className="w-full max-w-2xl mx-auto mb-10 text-center">
 
-                <div className="relative">
-                  <div className="h-6 w-full rounded-b-[50%] border-b-4 border-purple-500 bg-gradient-to-b from-purple-500/20 to-transparent shadow-[0_8px_18px_rgba(168,85,247,0.45)]"></div>
+                <div className="relative h-10 flex justify-center items-end">
+
+                  <div className="w-[85%] h-8 border-b-[4px] border-white/80 rounded-[50%] shadow-[0_10px_15px_-12px_rgba(255,255,255,0.8)]"></div>
+
                 </div>
 
-                <p className="text-gray-400 text-sm tracking-[0.6em] mt-4">
+                <p className="text-gray-400 text-sm tracking-[0.6em] mt-3">
                   S C R E E N
                 </p>
 
               </div>
 
-              {/* Seat Legend */}
-              <div className="flex justify-center gap-6 mb-10 flex-wrap text-sm">
+              {/* Price Information - Text Only */}
+              <div className="flex justify-center items-center gap-6 flex-wrap text-sm mb-10 text-gray-300">
 
-                <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 bg-gray-400 rounded"></span>
+                <span>
                   A & B — ₹120
                 </span>
 
-                <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 bg-yellow-600 rounded"></span>
+                <span>
                   C & D — ₹150
                 </span>
 
-                <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 bg-blue-600 rounded"></span>
+                <span>
                   E & F — ₹180
                 </span>
 
@@ -375,7 +385,7 @@ function Booking() {
                 </span>
 
                 <span className="flex items-center gap-2">
-                  <span className="w-4 h-4 bg-purple-600 rounded"></span>
+                  <span className="w-4 h-4 bg-white border-2 border-red-500 rounded"></span>
                   Selected
                 </span>
 
@@ -383,9 +393,11 @@ function Booking() {
 
               {/* Seat Layout */}
               <div className="overflow-x-auto">
-                <div className="space-y-5 min-w-[500px]">
+
+                <div className="space-y-1 min-w-[500px]">
 
                   {["A", "B", "C", "D", "E", "F"].map((row) => {
+
                     const rowSeats = seats.filter((seat) =>
                       seat.seatNumber.startsWith(row)
                     );
@@ -393,19 +405,26 @@ function Booking() {
                     const middle = Math.ceil(rowSeats.length / 2);
 
                     return (
+
                       <div
                         key={row}
                         className={`flex items-center justify-center gap-3 ${
-                          row === "C" || row === "E" ? "mt-10" : ""
+                          row === "C" || row === "E"
+                            ? "mt-8"
+                            : ""
                         }`}
                       >
-                        <span className="w-5 text-gray-400 font-bold">
+
+                        {/* Row Label */}
+                        <span className="w-5 text-gray-400 font-bold text-center">
                           {row}
                         </span>
 
                         {/* Left Seats */}
                         <div className="flex gap-2">
+
                           {rowSeats.slice(0, middle).map((seat) => (
+
                             <button
                               key={seat._id || seat.seatNumber}
                               disabled={seat.status === "booked"}
@@ -414,17 +433,21 @@ function Booking() {
                             >
                               {seat.seatNumber.replace(row, "")}
                             </button>
+
                           ))}
+
                         </div>
 
-                        {/* Aisle */}
+                        {/* Middle Aisle */}
                         <div className="w-8 text-center text-gray-600">
                           |
                         </div>
 
                         {/* Right Seats */}
                         <div className="flex gap-2">
+
                           {rowSeats.slice(middle).map((seat) => (
+
                             <button
                               key={seat._id || seat.seatNumber}
                               disabled={seat.status === "booked"}
@@ -433,14 +456,18 @@ function Booking() {
                             >
                               {seat.seatNumber.replace(row, "")}
                             </button>
+
                           ))}
+
                         </div>
 
                       </div>
+
                     );
                   })}
 
                 </div>
+
               </div>
 
             </section>
@@ -510,28 +537,42 @@ function Booking() {
                 </h3>
 
                 {selectedSeats.length > 0 ? (
+
                   <div className="space-y-3">
+
                     {selectedSeats.map((seat) => {
+
                       const price = seatPrices[seat.charAt(0)];
 
                       return (
+
                         <div
                           key={seat}
                           className="flex justify-between text-sm"
                         >
+
                           <span className="text-gray-300">
                             Seat {seat}
                           </span>
 
-                          <span>₹{price}</span>
+                          <span>
+                            ₹{price}
+                          </span>
+
                         </div>
+
                       );
+
                     })}
+
                   </div>
+
                 ) : (
+
                   <p className="text-gray-500 text-sm">
                     No seats selected yet.
                   </p>
+
                 )}
 
               </div>
@@ -540,6 +581,7 @@ function Booking() {
               <div className="py-5">
 
                 <div className="flex justify-between items-center mb-2">
+
                   <span className="text-gray-400">
                     Total Amount
                   </span>
@@ -547,6 +589,7 @@ function Booking() {
                   <span className="text-2xl font-bold text-white">
                     ₹{totalAmount}
                   </span>
+
                 </div>
 
                 <p className="text-gray-500 text-xs">
@@ -574,6 +617,7 @@ function Booking() {
             </aside>
 
           </div>
+
         )}
 
       </main>
