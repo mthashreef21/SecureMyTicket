@@ -29,7 +29,7 @@ app.use("/api/movies", movieRoutes);
 app.use("/api/shows", showRoutes);
 app.use("/api/bookings", bookingRoutes);
 app.use("/api/auth", authRoutes);
-app.use("/posters", express.static(path.join(__dirname, "public/posters")));
+app.use("/posters", express.static(path.join(__dirname, "Public/posters")));
 
 // Test APi
 app.get("/", (req,res)=>{
