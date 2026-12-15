@@ -3,6 +3,8 @@ import { useSelector } from "react-redux";
 import API from "../services/api";
 import Navbar from "../Components/Navbar";
 
+const BACKEND_URL = "https://securemyticket-backend.onrender.com";
+
 function MyBookings() {
   const { token } = useSelector((state) => state.auth);
 
@@ -11,7 +13,15 @@ function MyBookings() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [expandedBookingId, setExpandedBookingId] = useState(null);
-  const BACKEND_URL = "https://securemyticket-backend.onrender.com";
+
+  // Poster URL
+  const getPosterUrl = (poster) => {
+    if (!poster) return "https://placehold.co/400x600";
+
+    if (poster.startsWith("http")) return poster;
+
+    return `${BACKEND_URL}${poster.startsWith("/") ? "" : "/"}${poster}`;
+  };
 
   // Fetch bookings and movies
   const fetchBookings = async () => {
@@ -31,7 +41,9 @@ function MyBookings() {
       setBookings(bookingResponse.data.data || []);
       setMovies(movieResponse.data.data || []);
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to load your bookings.");
+      setError(
+        err.response?.data?.message || "Unable to load your bookings."
+      );
     } finally {
       setLoading(false);
     }
@@ -45,14 +57,6 @@ function MyBookings() {
       setError("Please log in to view your bookings.");
     }
   }, [token]);
-
-  const getPosterUrl = (poster) => {
-    if (!poster) return "https://placehold.co/400x600";
-
-    if (poster.startsWith("http")) return poster;
-
-    return `${BACKEND_URL}${poster.startsWith("/") ? "" : "/"}${poster}`;
-  };
 
   // Keep active bookings first and cancelled bookings last
   const sortedBookings = [...bookings].sort((a, b) => {
@@ -70,7 +74,7 @@ function MyBookings() {
     if (sortedBookings.length > 0 && expandedBookingId === null) {
       const firstBooking =
         sortedBookings.find(
-          (booking) => booking.bookingStatus !== "cancelled",
+          (booking) => booking.bookingStatus !== "cancelled"
         ) || sortedBookings[0];
 
       setExpandedBookingId(firstBooking._id);
@@ -80,14 +84,14 @@ function MyBookings() {
   // Expand / collapse booking
   const toggleBooking = (bookingId) => {
     setExpandedBookingId((current) =>
-      current === bookingId ? null : bookingId,
+      current === bookingId ? null : bookingId
     );
   };
 
   // Cancel booking
   const handleCancelBooking = async (bookingId) => {
     const confirmCancel = window.confirm(
-      "Are you sure you want to cancel this booking?",
+      "Are you sure you want to cancel this booking?"
     );
 
     if (!confirmCancel) return;
@@ -100,7 +104,7 @@ function MyBookings() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        },
+        }
       );
 
       alert("Booking cancelled successfully!");
@@ -112,7 +116,9 @@ function MyBookings() {
 
   // Find movie details
   const getMovie = (movieId) => {
-    return movies.find((movie) => Number(movie.movieId) === Number(movieId));
+    return movies.find(
+      (movie) => Number(movie.movieId) === Number(movieId)
+    );
   };
 
   // Format date
@@ -178,7 +184,6 @@ function MyBookings() {
           {sortedBookings.map((booking) => {
             const movie = getMovie(booking.movieId);
             const isExpanded = expandedBookingId === booking._id;
-
             const isCancelled = booking.bookingStatus === "cancelled";
 
             return (
@@ -194,17 +199,16 @@ function MyBookings() {
                 >
                   <div className="flex items-center gap-4">
                     {/* Small Poster */}
-                    {movie?.poster ? (
-                      <img
-                        src={getPosterUrl(booking.movie?.poster)}
-                        alt={booking.movie?.title || "Movie"}
-                        className="w-16 h-20 object-cover rounded-lg"
-                      />
-                    ) : (
-                      <div className="w-16 h-20 bg-gray-800 rounded-lg flex items-center justify-center text-xs text-gray-500">
-                        No Poster
-                      </div>
-                    )}
+                    <img
+                      src={getPosterUrl(movie?.poster)}
+                      alt={movie?.title || "Movie"}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src =
+                          "https://placehold.co/400x600";
+                      }}
+                      className="w-16 h-20 object-cover rounded-lg"
+                    />
 
                     <div>
                       <h2 className="text-xl font-bold">
@@ -246,17 +250,16 @@ function MyBookings() {
                     <div className="w-full max-w-2xl flex flex-col md:flex-row gap-7">
                       {/* Movie Poster */}
                       <div className="w-full md:w-48 flex-shrink-0">
-                        {movie?.poster ? (
-                          <img
-                            src={getPosterUrl(booking.movie?.poster)}
-                            alt={booking.movie?.title || "Movie"}
-                            className="w-full h-64 object-cover rounded-xl"
-                          />
-                        ) : (
-                          <div className="w-full h-64 bg-gray-800 rounded-xl flex items-center justify-center text-gray-500">
-                            No Poster
-                          </div>
-                        )}
+                        <img
+                          src={getPosterUrl(movie?.poster)}
+                          alt={movie?.title || "Movie"}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src =
+                              "https://placehold.co/400x600";
+                          }}
+                          className="w-full h-64 object-cover rounded-xl"
+                        />
                       </div>
 
                       {/* Details */}
