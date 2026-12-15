@@ -21,7 +21,6 @@ function Booking() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Redux - Booking state
   const {
     selectedMovie,
     selectedShow,
@@ -31,17 +30,14 @@ function Booking() {
     error: bookingError,
   } = useSelector((state) => state.booking);
 
-  // Backend URL
   const BACKEND_URL = API.defaults.baseURL.replace(/\/api\/?$/, "");
 
-  // Redux - Authentication state
   const { user, token } = useSelector((state) => state.auth);
 
-  // Local states
   const [shows, setShows] = useState([]);
   const [seats, setSeats] = useState([]);
 
-  // Seat prices
+  // Seat prices based on rows
   const seatPrices = {
     A: 120,
     B: 120,
@@ -83,7 +79,6 @@ function Booking() {
     const fetchMovie = async () => {
       try {
         const response = await API.get(`/movies/${movieId}`);
-
         dispatch(setSelectedMovie(response.data.data));
       } catch (error) {
         console.log("Error fetching movie:", error.message);
@@ -120,7 +115,6 @@ function Booking() {
         dispatch(setSelectedSeats([]));
       } catch (error) {
         console.log("Error fetching seats:", error);
-
         setSeats([]);
       }
     };
@@ -130,13 +124,11 @@ function Booking() {
 
   // Create booking
   const handleBookNow = async () => {
-    // Check login
     if (!token || !user) {
       navigate("/login");
       return;
     }
 
-    // Validate selection
     if (!selectedShow || !selectedTime || selectedSeats.length === 0) {
       return;
     }
@@ -166,12 +158,10 @@ function Booking() {
         }
       );
 
-      // Save booking in Redux
       dispatch(setBooking(response.data.data));
 
       alert("Booking created successfully!");
 
-      // Navigate to My Bookings
       navigate("/bookings");
     } catch (error) {
       const message =
@@ -199,17 +189,28 @@ function Booking() {
 
   // Get seat colour
   const getSeatColor = (seat) => {
-    // Booked seats
     if (seat.status === "booked") {
-      return "bg-gray-300 text-gray-500 border border-gray-300 cursor-not-allowed opacity-60";
+      return "bg-red-600 text-white border border-red-600 cursor-not-allowed opacity-80";
     }
 
-    // Selected seats
     if (selectedSeats.includes(seat.seatNumber)) {
-      return "bg-white text-gray-900 border-2 border-gray-900 ring-2 ring-white";
+      return "bg-purple-600 text-white border-2 border-purple-400 ring-2 ring-purple-400";
     }
 
-    // Available seat categories
+    const row = seat.seatNumber.charAt(0);
+
+    if (["A", "B"].includes(row)) {
+      return "bg-gray-400 text-gray-900 border border-gray-400 hover:bg-gray-300";
+    }
+
+    if (["C", "D"].includes(row)) {
+      return "bg-yellow-600 text-white border border-yellow-600 hover:bg-yellow-500";
+    }
+
+    if (["E", "F"].includes(row)) {
+      return "bg-blue-600 text-white border border-blue-600 hover:bg-blue-500";
+    }
+
     return "bg-white text-gray-900 border border-gray-300 hover:bg-gray-100 transition";
   };
 
@@ -223,7 +224,6 @@ function Booking() {
     );
   }
 
-  // Booking page UI
   return (
     <div className="min-h-screen bg-gray-950 text-white">
       <Navbar />
@@ -333,34 +333,40 @@ function Booking() {
 
             {/* LEFT SIDE - SEAT SELECTION */}
             <section className="bg-gray-900 border border-gray-800 rounded-2xl p-6">
+
               <h2 className="text-2xl font-bold mb-8">
                 Select Your Seats
               </h2>
 
-              {/* Screen */}
-              <div className="max-w-xl mx-auto mb-12 text-center">
-                <div className="h-2 rounded-full bg-gradient-to-r from-purple-500 via-pink-400 to-purple-500"></div>
+              {/* Curved Centered Screen */}
+              <div className="w-full max-w-xl mx-auto mb-12 text-center">
 
-                <p className="text-gray-400 text-sm tracking-[0.5em] mt-4">
-                  SCREEN
+                <div className="relative">
+                  <div className="h-6 w-full rounded-b-[50%] border-b-4 border-purple-500 bg-gradient-to-b from-purple-500/20 to-transparent shadow-[0_8px_18px_rgba(168,85,247,0.45)]"></div>
+                </div>
+
+                <p className="text-gray-400 text-sm tracking-[0.6em] mt-4">
+                  S C R E E N
                 </p>
+
               </div>
 
               {/* Seat Legend */}
-              <div className="flex justify-center gap-5 mb-10 flex-wrap text-sm">
+              <div className="flex justify-center gap-6 mb-10 flex-wrap text-sm">
+
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 bg-gray-400 rounded"></span>
-                  Silver ₹120
+                  A & B — ₹120
                 </span>
 
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 bg-yellow-600 rounded"></span>
-                  Gold ₹150
+                  C & D — ₹150
                 </span>
 
                 <span className="flex items-center gap-2">
                   <span className="w-4 h-4 bg-blue-600 rounded"></span>
-                  Platinum ₹180
+                  E & F — ₹180
                 </span>
 
                 <span className="flex items-center gap-2">
@@ -372,11 +378,13 @@ function Booking() {
                   <span className="w-4 h-4 bg-purple-600 rounded"></span>
                   Selected
                 </span>
+
               </div>
 
               {/* Seat Layout */}
               <div className="overflow-x-auto">
                 <div className="space-y-5 min-w-[500px]">
+
                   {["A", "B", "C", "D", "E", "F"].map((row) => {
                     const rowSeats = seats.filter((seat) =>
                       seat.seatNumber.startsWith(row)
@@ -427,21 +435,26 @@ function Booking() {
                             </button>
                           ))}
                         </div>
+
                       </div>
                     );
                   })}
+
                 </div>
               </div>
+
             </section>
 
             {/* RIGHT SIDE - BOOKING SUMMARY */}
             <aside className="bg-gray-900 border border-gray-800 rounded-2xl p-6 h-fit xl:sticky xl:top-24">
+
               <h2 className="text-2xl font-bold mb-6">
                 Booking Summary
               </h2>
 
               {/* Movie Details */}
               <div className="flex gap-4 pb-6 border-b border-gray-800">
+
                 <img
                   src={posterUrl}
                   alt={selectedMovie.title}
@@ -465,10 +478,12 @@ function Booking() {
                     {selectedMovie.duration} minutes
                   </p>
                 </div>
+
               </div>
 
               {/* Show Details */}
               <div className="py-5 border-b border-gray-800">
+
                 <p className="text-gray-400 text-sm mb-2">
                   Date
                 </p>
@@ -484,10 +499,12 @@ function Booking() {
                 <p className="font-semibold">
                   {selectedTime}
                 </p>
+
               </div>
 
               {/* Selected Seats */}
               <div className="py-5 border-b border-gray-800">
+
                 <h3 className="font-semibold mb-4">
                   Selected Seats ({selectedSeats.length})
                 </h3>
@@ -516,10 +533,12 @@ function Booking() {
                     No seats selected yet.
                   </p>
                 )}
+
               </div>
 
               {/* Total */}
               <div className="py-5">
+
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-gray-400">
                     Total Amount
@@ -533,6 +552,7 @@ function Booking() {
                 <p className="text-gray-500 text-xs">
                   {selectedSeats.length} ticket(s) selected
                 </p>
+
               </div>
 
               {/* Booking Error */}
@@ -550,9 +570,12 @@ function Booking() {
               >
                 {bookingLoading ? "Processing..." : "Book Now"}
               </button>
+
             </aside>
+
           </div>
         )}
+
       </main>
     </div>
   );
