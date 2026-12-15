@@ -32,6 +32,8 @@ function Booking() {
         error: bookingError
     } = useSelector((state) => state.booking);
 
+    const BACKEND_URL = API.defaults.baseURL.replace(/\/api\/?$/, "");
+
     // Redux - Authentication state
     const { user, token } = useSelector((state) => state.auth);
 
@@ -55,10 +57,7 @@ function Booking() {
         return total + (seatPrices[row] || 0);
     }, 0);
 
-
-    // ==========================================
     // Fetch available shows
-    // ==========================================
 
     useEffect(() => {
         const fetchShows = async () => {
@@ -75,11 +74,7 @@ function Booking() {
 
     }, [movieId]);
 
-
-    // ==========================================
     // Fetch movie details
-    // ==========================================
-
     useEffect(() => {
         const fetchMovie = async () => {
             try {
@@ -97,9 +92,7 @@ function Booking() {
     }, [movieId, dispatch]);
 
 
-    // ==========================================
     // Fetch available seats
-    // ==========================================
 
     useEffect(() => {
         if (!selectedShow || !selectedTime) return;
@@ -138,9 +131,7 @@ function Booking() {
     }, [movieId, selectedShow, selectedTime, dispatch]);
 
 
-    // ==========================================
     // Create booking
-    // ==========================================
 
     const handleBookNow = async () => {
 
@@ -221,9 +212,7 @@ function Booking() {
     };
 
 
-    // ==========================================
     // Get seat colour
-    // ==========================================
 
     const getSeatColor = (seat) => {
 
@@ -544,7 +533,7 @@ function Booking() {
                             <div className="flex gap-4 pb-6 border-b border-gray-800">
 
                                 <img
-                                    src={`http://localhost:3000${selectedMovie.poster}`}
+                                    src={`${BACKEND_URL}${movie.poster}`}
                                     alt={selectedMovie.title}
                                     className="w-20 h-28 object-cover rounded-lg"
                                 />
