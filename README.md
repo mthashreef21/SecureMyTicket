@@ -181,10 +181,6 @@ The application is deployed using Render.
 ## 👨‍💻 Author
 **Muhammed Thashreef**
 
-**SecureMyTicket**
-
-MERN Stack Full-Stack Development Project.
-
 ---
 
 ⭐ If you find this project interesting, consider giving it a star!
