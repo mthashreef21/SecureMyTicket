@@ -179,6 +179,7 @@ The application is deployed using Render.
 - Database: MongoDB Atlas
 
 ## 👨‍💻 Author
+**Muhammed Thashreef **
 
 **SecureMyTicket**
 
